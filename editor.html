@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Copyright (C) 2026 shuputush. Licensed under the GNU GPL-3.0-or-later. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161512">
+  <title>Board editor — Chess Larping</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lichess-org/chessground@10.5.0/assets/chessground.base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lichess-org/chessground@10.5.0/assets/chessground.cburnett.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="index.html" aria-label="Chess Larping home">
+        <span class="brand-mark"><i class="fa-solid fa-chess-knight"></i></span>
+        <span class="brand-name">chess<span> larping</span></span>
+      </a>
+      <div class="header-right"><a class="editor-back" href="index.html"><i class="fa-solid fa-arrow-left"></i> Back to game</a></div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <div class="eyebrow">Position setup</div>
+        <h1>Board editor</h1>
+        <p class="subtitle">Place pieces, choose the side to move, and continue the position in a local game.</p>
+      </div>
+
+      <div class="editor-layout">
+        <section class="board-column" aria-label="Position editor board">
+          <div class="editor-board-actions">
+            <button class="button secondary" id="flipEditorBoard" type="button"><i class="fa-solid fa-arrows-rotate"></i>Flip board</button>
+          </div>
+          <div class="board-wrap">
+            <span class="board-label">POSITION EDITOR</span>
+            <div class="board" id="editorBoard" role="application" aria-label="Editable chessboard"></div>
+          </div>
+        </section>
+
+        <aside class="editor-panel">
+          <section class="card">
+            <div class="moves-header"><h2>Pieces</h2><span class="move-count">SELECT AND PLACE</span></div>
+            <div class="card-content compact-content">
+              <label class="field-label" for="pieceColor">Piece color</label>
+              <select id="pieceColor">
+                <option value="white">White</option>
+                <option value="black">Black</option>
+              </select>
+              <div class="piece-palette" id="piecePalette" aria-label="Choose a piece"></div>
+              <button class="button secondary" id="erasePiece" type="button"><i class="fa-solid fa-eraser"></i>Erase squares</button>
+              <p class="editor-message" id="editorMessage" aria-live="polite">Choose a piece, then click a square to place it.</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="moves-header"><h2>Position details</h2><span class="move-count">FEN</span></div>
+            <div class="card-content compact-content">
+              <div class="editor-metadata">
+                <label for="sideToMove">Side to move
+                  <select id="sideToMove"><option value="w">White</option><option value="b">Black</option></select>
+                </label>
+                <label for="castlingRights">Castling
+                  <input id="castlingRights" type="text" value="KQkq" maxlength="4" spellcheck="false">
+                </label>
+                <label for="enPassant">En passant
+                  <input id="enPassant" type="text" value="-" maxlength="2" spellcheck="false">
+                </label>
+                <label for="halfmoveClock">Halfmove
+                  <input id="halfmoveClock" type="number" value="0" min="0">
+                </label>
+                <label for="fullmoveNumber">Fullmove
+                  <input id="fullmoveNumber" type="number" value="1" min="1">
+                </label>
+              </div>
+              <label class="field-label fen-label" for="fenInput">FEN position</label>
+              <textarea class="editor-fen" id="fenInput" spellcheck="false"></textarea>
+              <div class="editor-actions">
+                <button class="button secondary" id="applyFen" type="button">Load FEN</button>
+                <button class="button secondary" id="copyFen" type="button">Copy FEN</button>
+              </div>
+              <div class="editor-actions editor-reset-actions">
+                <button class="button secondary" id="startPosition" type="button">Start position</button>
+                <button class="button secondary" id="clearPosition" type="button">Clear board</button>
+              </div>
+              <button class="button primary use-position" id="usePosition" type="button"><i class="fa-solid fa-play"></i>Play this position</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <footer>
+        <span class="license-notice">© 2026 shuputush. No warranty. You may share this work under GPL-3.0-or-later. <a href="LICENSE">View license</a> · <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a></span>
+        <span>♞ &nbsp; PLAY NICE. THINK TWICE.</span>
+      </footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="editor.js"></script>
+</body>
+</html>

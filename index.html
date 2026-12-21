@@ -1,0 +1,200 @@
+<!doctype html>
+<!-- Copyright (C) 2026 shuputush. Modified 2026-12-20.
+     Licensed under the GNU GPL-3.0-or-later. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111312">
+  <title>Chess Larping — play, analyze, repeat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lichess-org/chessground@10.5.0/assets/chessground.base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lichess-org/chessground@10.5.0/assets/chessground.cburnett.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="#" aria-label="Chess Larping home">
+        <span class="brand-mark"><i class="fa-solid fa-chess-knight"></i></span>
+        <span class="brand-name">chess<span> larping</span></span>
+      </a>
+      <div class="header-right"><span class="live-dot"></span><span id="headerStatus">Ready for a match</span></div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <div class="eyebrow">A little friendly rivalry</div>
+        <h1>Make your next move.</h1>
+        <p class="subtitle">A cozy place for a good game of chess.</p>
+      </div>
+
+      <div class="game-layout">
+        <section class="board-column" aria-label="Chess game">
+          <div class="player-bar top">
+            <div class="player-info">
+              <span class="avatar" id="topAvatar"><i class="fa-solid fa-user"></i></span>
+              <div><div class="player-name" id="topName">Player 2</div><div class="player-caption" id="topCaption">Black</div></div>
+            </div>
+            <div class="clock" id="topClock">—</div>
+          </div>
+          <div class="board-wrap">
+            <span class="board-label" id="boardLabel">CHESS LARPING</span>
+            <div class="board" id="board" role="application" aria-label="Chess board"></div>
+          </div>
+          <div class="player-bar bottom">
+            <div class="player-info">
+              <span class="avatar white" id="bottomAvatar"><i class="fa-solid fa-user"></i></span>
+              <div><div class="player-name" id="bottomName">You</div><div class="player-caption" id="bottomCaption">White</div></div>
+            </div>
+            <div class="clock" id="bottomClock">—</div>
+          </div>
+        </section>
+
+        <aside class="side-panel">
+          <section class="card mode-card">
+            <div class="mode-tabs" role="tablist" aria-label="Game mode">
+              <button class="mode-tab active" id="localTab" role="tab" aria-selected="true"><i class="fa-solid fa-people-arrows-left-right"></i>Local</button>
+              <button class="mode-tab" id="onlineTab" role="tab" aria-selected="false"><i class="fa-solid fa-globe"></i>Online</button>
+            </div>
+            <div class="card-content">
+              <label class="field-label" for="timeControl">Match clock</label>
+              <select id="timeControl">
+                <option value="0+0">Untimed</option>
+                <option value="60000+0">1+0</option>
+                <option value="180000+2000">3+2</option>
+                <option value="300000+0" selected>5+0</option>
+                <option value="600000+0">10+0</option>
+              </select>
+              <p class="card-note time-control-note">The clock runs on both local and online matches. Changes apply to the next game.</p>
+              <div class="mode-pane" id="localPane">
+                <h2 class="card-title">Play together, here</h2>
+                <p class="card-note">Pass the device and take turns. White moves first.</p>
+                <button class="button primary" id="localNewGame"><i class="fa-solid fa-rotate"></i>Start a new game</button>
+              </div>
+              <div class="mode-pane" id="onlinePane" hidden>
+                <h2 class="card-title">Play over the internet</h2>
+                <p class="card-note">Create a room and share its code, or join a friend's room.</p>
+                <button class="button primary" id="createRoom"><i class="fa-solid fa-plus"></i>Create a room</button>
+                <div class="room-box" id="roomBox" hidden>
+                  <div class="room-top"><span class="room-code" id="roomCode"></span><button class="copy-button" id="copyRoom"><i class="fa-regular fa-copy"></i> Copy</button></div>
+                  <div class="room-status" id="roomStatus">Waiting for your friend to join…</div>
+                </div>
+                <div class="divider">OR JOIN WITH A CODE</div>
+                <label class="field-label" for="roomInput">Room code</label>
+                <div class="input-row">
+                  <input id="roomInput" type="text" placeholder="Paste room code" autocomplete="off" spellcheck="false">
+                  <button class="button secondary join-button" id="joinRoom">Join</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="status-line" aria-live="polite">
+            <span class="status-indicator your-turn" id="statusIndicator"></span>
+            <span id="gameStatus">White to move</span>
+          </div>
+
+          <section class="card moves-card">
+            <div class="moves-header"><h2>Move history</h2><span class="move-count" id="moveCount">0 PLIES</span></div>
+            <div class="move-list" id="moveList" aria-live="polite"><div class="empty-moves">Your opening move is waiting.</div></div>
+          </section>
+
+          <section class="card chat-card" id="chatCard" hidden>
+            <div class="moves-header"><h2>Match chat</h2><span class="move-count">ROOM ONLY</span></div>
+            <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
+              <p class="chat-empty">Chat is available while you are connected.</p>
+            </div>
+            <form class="chat-form" id="chatForm">
+              <label class="sr-only" for="chatInput">Message your opponent</label>
+              <input id="chatInput" type="text" maxlength="500" placeholder="Message your opponent…" autocomplete="off">
+              <button class="button secondary chat-send" id="sendChat" type="submit" disabled aria-label="Send chat message"><i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+          </section>
+
+          <section class="card analysis-card" id="analysisCard">
+            <div class="moves-header"><h2>Game analysis</h2><span class="move-count" id="analysisState">NOT STARTED</span></div>
+            <div class="card-content compact-content">
+              <p class="card-note" id="analysisSummary">Finish a game to review the moves with Stockfish.</p>
+              <button class="button secondary" id="analyzeGame" disabled><i class="fa-solid fa-magnifying-glass-chart"></i>Review with Stockfish</button>
+              <div class="analysis-progress" id="analysisProgress" hidden></div>
+              <div class="review-controls" id="reviewControls" hidden>
+                <div class="action-row">
+                  <button class="button secondary" id="reviewPrevious"><i class="fa-solid fa-arrow-left"></i>Previous</button>
+                  <button class="button secondary" id="reviewNext">Next<i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+                <p class="review-detail" id="reviewDetail"></p>
+                <button class="text-button" id="exitReview">Return to game</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card theme-card">
+            <div class="moves-header"><h2>Board style</h2><span class="move-count">LOCAL</span></div>
+            <div class="card-content compact-content">
+              <label class="field-label" for="boardTheme">Theme</label>
+              <select id="boardTheme">
+                <option value="moss">Moss</option>
+                <option value="ocean">Ocean</option>
+                <option value="violet">Violet</option>
+                <option value="wood">Wood</option>
+                <option value="custom">Custom colors</option>
+              </select>
+              <div class="custom-colors" id="customColors" hidden>
+                <label>Light squares<input type="color" id="lightSquareColor" value="#d7ddc9"></label>
+                <label>Dark squares<input type="color" id="darkSquareColor" value="#75866a"></label>
+              </div>
+              <a class="button secondary editor-link" href="editor.html"><i class="fa-solid fa-chess-board"></i>Open board editor</a>
+            </div>
+          </section>
+
+          <section class="card effects-card">
+            <div class="moves-header"><h2>Media effects</h2><span class="move-count">LOCAL</span></div>
+            <div class="card-content compact-content">
+              <label class="setting-toggle" for="rapidSequenceEffect">
+                <input type="checkbox" id="rapidSequenceEffect" checked>
+                <span>Play Hikaru video for 4+ moves in under a second</span>
+              </label>
+            </div>
+          </section>
+
+          <div class="action-row">
+            <button class="button secondary" id="flipBoard"><i class="fa-solid fa-arrows-rotate"></i>Flip board</button>
+            <button class="button secondary" id="resetGame"><i class="fa-solid fa-arrow-rotate-left"></i>New game</button>
+          </div>
+          <div class="tip"><i class="fa-regular fa-lightbulb"></i>Drag a piece or click it, then choose a highlighted square. Online, queue a single premove while waiting. Castling, en passant, and promotion are supported.</div>
+        </aside>
+      </div>
+      <footer>
+        <span class="license-notice">© 2026 shuputush. No warranty. You may share this work under GPL-3.0-or-later. <a href="LICENSE">View license</a> · <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a></span>
+        <span>♞ &nbsp; PLAY NICE. THINK TWICE.</span>
+      </footer>
+    </main>
+  </div>
+  <div class="video-backdrop" id="videoBackdrop" hidden>
+    <div class="video-dialog" role="dialog" aria-modal="true" aria-label="Chess media effect">
+      <button class="video-close" id="closeVideo" type="button" aria-label="Close video">×</button>
+      <video id="effectVideo" controls playsinline></video>
+    </div>
+  </div>
+  <div class="mate-celebration" id="mateCelebration" hidden>
+    <button class="mate-close" id="closeMateCelebration" type="button" aria-label="Dismiss checkmate image">×</button>
+    <img src="magnus.avif" alt="Checkmate celebration">
+  </div>
+  <div class="promotion-backdrop" id="promotionModal" hidden>
+    <div class="promotion-dialog" role="dialog" aria-modal="true" aria-labelledby="promotionTitle">
+      <h2 id="promotionTitle">Choose your promotion</h2>
+      <p>Your pawn made it all the way across.</p>
+      <div class="promotion-options" id="promotionOptions"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
