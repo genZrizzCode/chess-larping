@@ -4,6 +4,10 @@ A browser-based chess site for local games and room-code multiplayer. It uses
 Chessground for the board, chess.js for move rules, PeerJS for online
 connections, and Stockfish for post-game analysis.
 
+## LIVE DEMO:
+
+[https://chess-larping.pages.dev/](https://chess-larping.pages.dev/)
+
 ## Run locally
 
 Serve the project directory over HTTP (don't open `index.html` directly; the
